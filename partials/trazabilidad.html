@@ -1,0 +1,60 @@
+<div class="section">
+  <h2 class="section-title">Trazabilidad</h2>
+  <div class="kpi-grid" style="margin-bottom:24px;">
+    <div class="kpi-card">
+      <span class="kpi-label">Tasa de recurrencia global</span>
+      <span class="kpi-value" id="traz-recurrencia">—</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">Índice de intensidad de apoyo</span>
+      <span class="kpi-value" id="traz-intensidad">—</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">Abandono 2020 → sin retorno</span>
+      <span class="kpi-value" id="traz-churn">—</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">Concentración 80/20 (Pareto)</span>
+      <span class="kpi-value" id="traz-pareto">—</span>
+    </div>
+  </div>
+
+  <div class="charts-grid cols-2">
+    <div class="chart-card">
+      <div class="top-selector" data-chart="traz-top-curp">
+        <span class="top-label">Mostrar top</span>
+        <select class="top-select">
+          <option value="5">5</option>
+          <option value="10">10</option>
+          <option value="15" selected>15</option>
+        </select>
+      </div>
+      <div id="traz-top-curp" class="chart-container"></div>
+    </div>
+    <div class="chart-card">
+      <div id="traz-pareto-chart" class="chart-container"></div>
+    </div>
+    <div class="chart-card">
+      <div class="top-selector" data-chart="traz-top-colonias-rei">
+        <span class="top-label">Mostrar top</span>
+        <select class="top-select">
+          <option value="5">5</option>
+          <option value="10" selected>10</option>
+          <option value="15">15</option>
+        </select>
+      </div>
+      <div id="traz-top-colonias-rei" class="chart-container"></div>
+    </div>
+    <div class="chart-card">
+      <div class="top-selector" data-chart="traz-top-secciones-rei">
+        <span class="top-label">Mostrar top</span>
+        <select class="top-select">
+          <option value="5">5</option>
+          <option value="10" selected>10</option>
+          <option value="15">15</option>
+        </select>
+      </div>
+      <div id="traz-top-secciones-rei" class="chart-container"></div>
+    </div>
+  </div>
+</div>

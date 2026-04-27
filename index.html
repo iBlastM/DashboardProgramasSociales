@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — Programas Sociales 2020-2025</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;600;700&family=Exo+2:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/styles.css">
+
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js" charset="utf-8"></script>
+    <script src="js/theme.js"></script>
+</head>
+<body>
+
+<!-- ── TOP BAR ──────────────────────────────────────────────────────────── -->
+<header class="top-bar">
+    <div class="top-bar-inner">
+        <nav class="page-nav" aria-label="Cambiar vista">
+            <select id="programa-select" class="page-nav-btn">
+                <option value="impermeabilizantes">Impermeabilizantes</option>
+                <option value="calentadores">Calentadores solares</option>
+                <option value="tinacos">Tinacos</option>
+                <option value="cocina">Cocina móvil</option>
+                <option value="trazabilidad">Trazabilidad</option>
+            </select>
+        </nav>
+        <button id="theme-toggle" class="theme-toggle-btn" onclick="toggleTheme()" title="Cambiar a modo claro">☀</button>
+        <div class="brand-divider"></div>
+        <div class="brand-logo" aria-label="Metrix">
+            <img src="images/logo.png" alt="Metrix" class="brand-img brand-img-dark">
+            <img src="images/logoBlanco.png" alt="Metrix" class="brand-img brand-img-light">
+        </div>
+        <h1 class="dashboard-title">Análisis de Programas Sociales, Municipio de Corregidora 2020-2025</h1>
+        <img src="images/heraldica-para-pag-web-01_180x180px.png" alt="Escudo de Corregidora" class="brand-escudo">
+    </div>
+</header>
+
+<!-- ── BANNER DE ERROR ──────────────────────────────────────────────────── -->
+<div id="error-msg" class="error-banner" style="display:none;">
+    No se pudo cargar los datos.
+    Ejecuta primero <code>python scripts/preparar_datos.py</code>.
+</div>
+
+<!-- ── BARRA DE FILTROS ──────────────────────────────────────── -->
+<div class="filtros-bar">
+    <div class="filtros-inner">
+
+        <div class="filtro-grupo">
+            <label class="filtro-label">Año</label>
+            <div class="ms-wrap" id="ms-anio">
+                <button class="ms-btn" type="button"><span class="ms-text">Todos</span><span class="ms-arrow">▾</span></button>
+                <div class="ms-panel" hidden>
+                    <label class="ms-opt"><input type="checkbox" value="2020"> 2020</label>
+                    <label class="ms-opt"><input type="checkbox" value="2021"> 2021</label>
+                    <label class="ms-opt"><input type="checkbox" value="2022"> 2022</label>
+                    <label class="ms-opt"><input type="checkbox" value="2023"> 2023</label>
+                    <label class="ms-opt"><input type="checkbox" value="2024"> 2024</label>
+                    <label class="ms-opt"><input type="checkbox" value="2025"> 2025</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="filtro-grupo">
+            <label class="filtro-label">Género</label>
+            <div class="ms-wrap" id="ms-genero">
+                <button class="ms-btn" type="button"><span class="ms-text">Todos</span><span class="ms-arrow">▾</span></button>
+                <div class="ms-panel" hidden>
+                    <label class="ms-opt"><input type="checkbox" value="MUJER"> Mujer</label>
+                    <label class="ms-opt"><input type="checkbox" value="HOMBRE"> Hombre</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="filtro-grupo">
+            <label class="filtro-label">Delegación</label>
+            <div class="ms-wrap ms-wrap-lg" id="ms-delegacion">
+                <button class="ms-btn" type="button"><span class="ms-text">Todas</span><span class="ms-arrow">▾</span></button>
+                <div class="ms-panel ms-panel-scroll" hidden></div>
+            </div>
+        </div>
+
+        <div class="filtro-grupo">
+            <label class="filtro-label">Colonia</label>
+            <div class="ms-wrap ms-wrap-lg" id="ms-colonia">
+                <button class="ms-btn" type="button"><span class="ms-text">Todas</span><span class="ms-arrow">▾</span></button>
+                <div class="ms-panel ms-panel-colonia" hidden>
+                    <div class="ms-search-wrap">
+                        <input type="text" id="colonia-search" class="ms-search" placeholder="Buscar colonia…" autocomplete="off">
+                    </div>
+                    <div class="ms-checkboxes ms-panel-scroll"></div>
+                </div>
+            </div>
+        </div>
+
+        <button id="filtro-limpiar" class="filtro-btn-limpiar">Limpiar</button>
+    </div>
+</div>
+
+<!-- ── KPI CARDS ─────────────────────────────────────────────────────────── -->
+<div class="container kpi-wrapper">
+    <section class="section">
+        <h2 class="section-title">Indicadores Globales</h2>
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <span class="kpi-label">Total apoyos otorgados</span>
+                <span class="kpi-value" id="kpi-total-apoyos-val">—</span>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-label">Total beneficiarios</span>
+                <span class="kpi-value" id="kpi-total-val">—</span>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-label">Apoyos por beneficiario</span>
+                <span class="kpi-value" id="kpi-prom-apoyos-val">—</span>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-label">Edad promedio</span>
+                <span class="kpi-value" id="kpi-edad-val">—</span>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-label">Mujeres</span>
+                <span class="kpi-value" id="kpi-mujeres-val">—</span>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-label">Hombres</span>
+                <span class="kpi-value" id="kpi-hombres-val">—</span>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- ── NAVEGACIÓN POR PESTAÑAS ───────────────────────────────────────────── -->
+<nav id="tabs-nav" class="tabs-nav" aria-label="Secciones del dashboard"></nav>
+
+<!-- ── PANELES DE CONTENIDO ──────────────────────────────────────────────── -->
+<main id="tab-panels" class="container"></main>
+
+<!-- ── FOOTER ────────────────────────────────────────────────────────────── -->
+<footer class="footer">
+    <span>Programas Sociales 2020-2025 · Gobierno de Querétaro</span>
+</footer>
+
+<!-- ── SCRIPTS ──────────────────────────────────────────────────────────── -->
+<script src="js/config.js"></script>
+<script src="js/cargarDatos.js"></script>
+<script src="js/filtros.js"></script>
+<script src="js/tabs.js"></script>
+
+<!-- KPI cards -->
+<script src="js/kpis.js"></script>
+
+<!-- Gráficas por sección -->
+<script src="js/graficaDemografico.js"></script>
+<script src="js/graficaTerritorial.js"></script>
+<script src="js/graficaElectoral.js"></script>
+<script src="js/graficaTrazabilidad.js"></script>
+
+<!-- Orquestador: carga partials y arranca datos -->
+<script src="js/loader.js"></script>
+
+</body>
+</html>
