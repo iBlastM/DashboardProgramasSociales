@@ -92,8 +92,8 @@ document.addEventListener('datosListos', () => {
         };
         const layout = getLayout('Top CURP con mayor número de beneficios', {
             xaxis: { title: 'Apoyos recibidos' },
-            yaxis: { autorange: 'reversed' },
-            margin: { l: 160 },
+            yaxis: { autorange: 'reversed', automargin: true },
+            margin: { t: 48, r: 60, b: 40, l: 160 },
         });
         Plotly.newPlot(containerTopCurp, [trace], layout);
         containerTopCurp._renderTop = renderTopCurp;
@@ -172,8 +172,8 @@ document.addEventListener('datosListos', () => {
         };
         const layout = getLayout('Top colonias con mayor número de beneficiarios reincidentes', {
             xaxis: { title: 'Apoyos a reincidentes' },
-            yaxis: { autorange: 'reversed' },
-            margin: { l: 200 },
+            yaxis: { autorange: 'reversed', automargin: true },
+            margin: { t: 48, r: 60, b: 40, l: 200 },
         });
         Plotly.newPlot(containerTopColRei, [trace], layout);
         containerTopColRei._renderTop = renderTopColRei;
@@ -205,8 +205,8 @@ document.addEventListener('datosListos', () => {
         };
         const layout = getLayout('Top secciones electorales con mayor número de beneficiarios reincidentes', {
             xaxis: { title: 'Apoyos a reincidentes' },
-            yaxis: { autorange: 'reversed' },
-            margin: { l: 160 },
+            yaxis: { autorange: 'reversed', automargin: true },
+            margin: { t: 48, r: 60, b: 40, l: 160 },
         });
         Plotly.newPlot(containerTopSecRei, [trace], layout);
         containerTopSecRei._renderTop = renderTopSecRei;

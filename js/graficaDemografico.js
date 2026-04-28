@@ -25,27 +25,46 @@ document.addEventListener('datosListos', () => {
             textinfo: 'label+percent',
             textposition: 'outside',
             automargin: true,
+            hovertemplate: '%{value:,d}<extra></extra>',
         };
         const layout = getLayout('Composición por género', { showlegend: false });
         Plotly.newPlot(containerGenero, [trace], layout);
     }
 
-    // 2. Índice de paridad de género
+    // 2. Índice de paridad de género — gauge semicircular
     if (containerParidad) {
         const cuenta = contarPor(data, 'GENERO');
         const mujeres = cuenta['MUJER'] || 0;
         const hombres = cuenta['HOMBRE'] || 0;
         const ipg = hombres ? (mujeres / hombres) : 0;
+        const gaugeBg = C.isLight ? '#e8e8e8' : '#2d1b2e';
         const trace = {
             type: 'indicator',
-            mode: 'number+delta',
+            mode: 'gauge+number+delta',
             value: ipg,
-            number: { suffix: '', valueformat: '.2f', font: { size: 48 } },
-            delta: { reference: 1, relative: false, valueformat: '.2f', suffix: ' vs 1.0' },
-            title: { text: 'Índice de paridad de género<br><span style="font-size:12px;color:' + C.mutedText + '">Mujeres / Hombres</span>' },
-            domain: { x: [0, 1], y: [0, 1] },
+            number: { suffix: '', valueformat: '.3f', font: { size: 40, color: C.textColor } },
+            delta: { reference: 1, valueformat: '.3f', increasing: { color: '#7bc11d' }, decreasing: { color: '#e74c3c' } },
+            gauge: {
+                axis: { range: [0, 2], tickvals: [0, 0.5, 1, 1.5, 2], tickwidth: 1, tickcolor: C.borderColor },
+                bar: { color: '#7bc11d', thickness: 0.25 },
+                bgcolor: 'rgba(0,0,0,0)',
+                borderwidth: 0,
+                steps: [
+                    { range: [0, 0.8], color: gaugeBg },
+                    { range: [0.8, 1.2], color: '#7bc11d' },
+                    { range: [1.2, 2], color: gaugeBg },
+                ],
+                threshold: {
+                    line: { color: C.textColor, width: 2 },
+                    thickness: 0.8,
+                    value: 1,
+                },
+            },
+            domain: { x: [0, 1], y: [0, 0.85] },
         };
-        const layout = getLayout('Índice de paridad de género');
+        const layout = getLayout('Índice de paridad de género', {
+            margin: { t: 56, r: 24, b: 24, l: 24 },
+        });
         Plotly.newPlot(containerParidad, [trace], layout);
     }
 

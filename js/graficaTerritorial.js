@@ -12,6 +12,26 @@ document.addEventListener('datosListos', () => {
     const containerMapaCol = document.getElementById('territorial-mapa-colonias');
     const containerMapaRezago = document.getElementById('territorial-mapa-rezago');
 
+    const contornoTrace = window.corregidoraContour ? {
+        type: 'scattermapbox',
+        mode: 'lines',
+        lon: window.corregidoraContour.lon,
+        lat: window.corregidoraContour.lat,
+        line: { color: C.isLight ? '#111111' : '#ffffff', width: 2 },
+        hoverinfo: 'skip',
+        showlegend: false,
+    } : null;
+
+    // Colormap invertida: blanco = menor valor
+    const colorScaleInv = [
+        [0, '#ffffff'],
+        [0.2, '#e8f5e9'],
+        [0.4, '#a8e063'],
+        [0.6, '#56ab2f'],
+        [0.8, '#267e28'],
+        [1, '#1b5e20'],
+    ];
+
     // 1. Top delegaciones
     function renderTopDelegaciones(n = 10) {
         if (!containerTopDel) return;
@@ -29,8 +49,8 @@ document.addEventListener('datosListos', () => {
         };
         const layout = getLayout('Top delegaciones con mayor número de beneficiarios', {
             xaxis: { title: 'Beneficiarios' },
-            yaxis: { autorange: 'reversed' },
-            margin: { l: 180 },
+            yaxis: { autorange: 'reversed', automargin: true },
+            margin: { t: 48, r: 60, b: 40, l: 200 },
         });
         Plotly.newPlot(containerTopDel, [trace], layout);
         containerTopDel._renderTop = renderTopDelegaciones;
@@ -84,23 +104,13 @@ document.addEventListener('datosListos', () => {
         };
         const layout = getLayout('Top colonias con mayor número de beneficiarios', {
             xaxis: { title: 'Beneficiarios' },
-            yaxis: { autorange: 'reversed' },
-            margin: { l: 200 },
+            yaxis: { autorange: 'reversed', automargin: true },
+            margin: { t: 48, r: 60, b: 40, l: 220 },
         });
         Plotly.newPlot(containerTopCol, [trace], layout);
         containerTopCol._renderTop = renderTopColonias;
     }
     renderTopColonias(10);
-
-    const contourTrace = window.corregidoraContour ? {
-        type: 'scattermapbox',
-        mode: 'lines',
-        lon: window.corregidoraContour.lon,
-        lat: window.corregidoraContour.lat,
-        line: { color: C.isLight ? '#111111' : '#ffffff', width: 2 },
-        hoverinfo: 'skip',
-        showlegend: false,
-    } : null;
 
     // 4. Mapa de colonias (choroplethmapbox)
     if (containerMapaCol) {
@@ -113,9 +123,9 @@ document.addEventListener('datosListos', () => {
             locations: labels,
             z: values,
             featureidkey: 'properties.NOM_COL',
-            colorscale: 'Greens',
-            marker: { opacity: 0.7, line: { width: 0.5, color: C.borderColor } },
-            colorbar: { title: 'Beneficiarios', thickness: 12 },
+            colorscale: colorScaleInv,
+            marker: { opacity: 0.85, line: { width: 0.5, color: C.borderColor } },
+            colorbar: { title: 'Beneficiarios', thickness: 12, tickformat: ',d' },
             text: labels.map(formatDisplayText),
             hovertemplate: '%{text}: %{z:,d}<extra></extra>',
         };
@@ -126,18 +136,11 @@ document.addEventListener('datosListos', () => {
                 zoom: 11,
             },
             margin: { t: 40, r: 10, b: 10, l: 10 },
-            annotations: [{
-                x: 0.01, y: 0.99, xref: 'paper', yref: 'paper',
-                text: '<b>Polígonos:</b> Colonias',
-                showarrow: false, font: { size: 11, color: C.textColor },
-                bgcolor: C.isLight ? 'rgba(255,255,255,0.85)' : 'rgba(12,12,12,0.85)',
-                bordercolor: C.borderColor, borderwidth: 1, borderpad: 4,
-            }],
         });
-        Plotly.newPlot(containerMapaCol, contourTrace ? [trace, contourTrace] : [trace], layout);
+        Plotly.newPlot(containerMapaCol, contornoTrace ? [trace, contornoTrace] : [trace], layout);
     }
 
-    // 5. Mapa de rezago social (choropleth por colonia) + beneficiarios superpuestos
+    // 5. Mapa de rezago social + beneficiarios + contorno
     if (containerMapaRezago) {
         fetch('./GeoJsons/REZAGO_SOCIAL.geojson')
             .then(r => r.ok ? r.json() : null)
@@ -152,8 +155,8 @@ document.addEventListener('datosListos', () => {
                     const rez = f.properties.REZ_SOC || 'SIN';
                     rezMap[col] = rez;
                     labelsRez.push(col);
-                    const val = rez === 'MUY BAJO' ? 1 : rez === 'BAJO' ? 2 : rez === 'MEDIO' ? 3 : 0;
-                    valuesRez.push(val);
+                    const valMap = { 'MUY BAJO': 0, 'BAJO': 1, 'MEDIO': 2, 'ALTO': 3, 'MUY ALTO': 4, 'SIN': -1 };
+                    valuesRez.push(valMap[rez] ?? -1);
                 });
 
                 const rezagoTrace = {
@@ -162,20 +165,22 @@ document.addEventListener('datosListos', () => {
                     locations: labelsRez,
                     z: valuesRez,
                     featureidkey: 'properties.NOM_COL',
-                    colorscale: [
-                        [0, '#555555'],
-                        [0.16, '#555555'],
-                        [0.17, '#a8e063'],
-                        [0.49, '#a8e063'],
-                        [0.50, '#7bc11d'],
-                        [0.82, '#7bc11d'],
-                        [0.83, '#267e28'],
-                        [1, '#267e28'],
-                    ],
                     zmin: 0,
-                    zmax: 3,
+                    zmax: 4,
+                    colorscale: [
+                        [0,   'rgb(253,245,188)'],
+                        [0.2, 'rgb(253,245,188)'],
+                        [0.2, 'rgb(250,221,162)'],
+                        [0.4, 'rgb(250,221,162)'],
+                        [0.4, 'rgb(237,143,123)'],
+                        [0.6, 'rgb(237,143,123)'],
+                        [0.6, 'rgb(226,117,125)'],
+                        [0.8, 'rgb(226,117,125)'],
+                        [0.8, 'rgb(210,93,131)'],
+                        [1,   'rgb(210,93,131)'],
+                    ],
                     showscale: false,
-                    marker: { opacity: 0.55, line: { width: 0.3, color: C.borderColor } },
+                    marker: { opacity: 0.8, line: { width: 0.3, color: C.borderColor } },
                     hovertemplate: '%{text}<extra></extra>',
                     text: labelsRez.map(c => {
                         const r = rezMap[c] || 'Sin dato';
@@ -195,6 +200,14 @@ document.addEventListener('datosListos', () => {
                     showlegend: false,
                 };
 
+                const legendText = '<b>Rezago social</b><br>' +
+                    '<span style="color:#d25d83">&#9632;</span> Muy alto<br>' +
+                    '<span style="color:#e2757d">&#9632;</span> Alto<br>' +
+                    '<span style="color:#ed8f7b">&#9632;</span> Medio<br>' +
+                    '<span style="color:#fadda2">&#9632;</span> Bajo<br>' +
+                    '<span style="color:#fdf5bc">&#9632;</span> Muy bajo<br>' +
+                    '<span style="color:#555555">&#9632;</span> Sin dato';
+
                 const layout = getLayout('Cruce con índice de rezago social', {
                     mapbox: {
                         style: C.isLight ? 'carto-positron' : 'carto-darkmatter',
@@ -203,10 +216,21 @@ document.addEventListener('datosListos', () => {
                     },
                     margin: { t: 40, r: 10, b: 10, l: 10 },
                     showlegend: false,
+                    annotations: [{
+                        x: 0.01, y: 0.01, xref: 'paper', yref: 'paper',
+                        text: legendText,
+                        showarrow: false,
+                        font: { size: 12, color: C.textColor, family: C.fuente },
+                        bgcolor: C.isLight ? 'rgba(255,255,255,0.92)' : 'rgba(12,12,12,0.85)',
+                        bordercolor: C.borderColor,
+                        borderwidth: 1,
+                        borderpad: 6,
+                        align: 'left',
+                    }],
                 });
 
                 const traces = [rezagoTrace, benefTrace];
-                if (contourTrace) traces.push(contourTrace);
+                if (contornoTrace) traces.push(contornoTrace);
                 Plotly.newPlot(containerMapaRezago, traces, layout);
             })
             .catch(err => {

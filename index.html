@@ -21,6 +21,7 @@
     <div class="top-bar-inner">
         <nav class="page-nav" aria-label="Cambiar vista">
             <select id="programa-select" class="page-nav-btn">
+                <option value="todos">Todos los programas</option>
                 <option value="impermeabilizantes">Impermeabilizantes</option>
                 <option value="calentadores">Calentadores solares</option>
                 <option value="tinacos">Tinacos</option>
@@ -48,6 +49,19 @@
 <!-- ── BARRA DE FILTROS ──────────────────────────────────────── -->
 <div class="filtros-bar">
     <div class="filtros-inner">
+
+        <div class="filtro-grupo">
+            <label class="filtro-label">Programa</label>
+            <div class="ms-wrap" id="ms-programa">
+                <button class="ms-btn" type="button"><span class="ms-text">Todos</span><span class="ms-arrow">▾</span></button>
+                <div class="ms-panel" hidden>
+                    <label class="ms-opt"><input type="checkbox" value="IMPERMEABILIZANTES"> Impermeabilizantes</label>
+                    <label class="ms-opt"><input type="checkbox" value="CALENTADORES SOLARES"> Calentadores solares</label>
+                    <label class="ms-opt"><input type="checkbox" value="TINACOS"> Tinacos</label>
+                    <label class="ms-opt"><input type="checkbox" value="COCINA MOVIL"> Cocina móvil</label>
+                </div>
+            </div>
+        </div>
 
         <div class="filtro-grupo">
             <label class="filtro-label">Año</label>
@@ -78,6 +92,14 @@
         <div class="filtro-grupo">
             <label class="filtro-label">Delegación</label>
             <div class="ms-wrap ms-wrap-lg" id="ms-delegacion">
+                <button class="ms-btn" type="button"><span class="ms-text">Todas</span><span class="ms-arrow">▾</span></button>
+                <div class="ms-panel ms-panel-scroll" hidden></div>
+            </div>
+        </div>
+
+        <div class="filtro-grupo">
+            <label class="filtro-label">Sección electoral</label>
+            <div class="ms-wrap ms-wrap-lg" id="ms-seccion">
                 <button class="ms-btn" type="button"><span class="ms-text">Todas</span><span class="ms-arrow">▾</span></button>
                 <div class="ms-panel ms-panel-scroll" hidden></div>
             </div>
@@ -141,7 +163,7 @@
 
 <!-- ── FOOTER ────────────────────────────────────────────────────────────── -->
 <footer class="footer">
-    <span>Programas Sociales 2020-2025 · Gobierno de Querétaro</span>
+    <span>Programas Sociales 2020-2025 · Gobierno de Corregidora</span>
 </footer>
 
 <!-- ── SCRIPTS ──────────────────────────────────────────────────────────── -->
