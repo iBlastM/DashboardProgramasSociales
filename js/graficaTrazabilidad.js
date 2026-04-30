@@ -126,7 +126,7 @@ document.addEventListener('datosListos', () => {
             line: { color: C.paleta[0], width: 2, shape: 'spline' },
             fillcolor: 'rgba(123,193,29,0.15)',
             name: '% acumulado de apoyos',
-            hovertemplate: '%{x:.1f}% de la población acumula %{y:.1f}% de los apoyos<extra></extra>',
+            hovertemplate: '%{x:.1f}% de los beneficiarios acumulan %{y:.1f}% de los apoyos<extra></extra>',
         };
 
         const ref80 = {

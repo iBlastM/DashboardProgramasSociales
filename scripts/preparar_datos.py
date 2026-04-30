@@ -1,20 +1,12 @@
 import json, math, os
+import pandas as pd
 
-INPUT = r'D:\Metrix\DashboardProgramasSociales\data\ProgramasSociales.json'
+INPUT = r'D:\Metrix\DashboardProgramasSociales\data\ProgramasSocialesNuevo.xlsx'
 OUTPUT_DIR = r'D:\Metrix\DashboardProgramasSociales'
 
 def main():
-    with open(INPUT, 'r', encoding='utf-8') as f:
-        raw = json.load(f)
-
-    keys = list(raw.keys())
-    n = len(raw[keys[0]])
-    records = []
-    for i in range(n):
-        row = {}
-        for k in keys:
-            row[k] = raw[k].get(str(i), None)
-        records.append(row)
+    df = pd.read_excel(INPUT)
+    records = df.where(pd.notna(df), None).to_dict(orient='records')
 
     # Normalizar nombres de columnas: mayúsculas, sin espacios extra
     normalized = []
